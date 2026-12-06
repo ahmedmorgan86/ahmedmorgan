@@ -70,7 +70,7 @@ window.DEFAULT_PORTFOLIO_DATA = {
     "counters": [
       {
         "id": "cnt_1",
-        "num": 6,
+        "num": 7,
         "label_en": "SYSTEMS SHIPPED",
         "label_ar": "أنظمة أُطلقت للإنتاج",
         "label": "SYSTEMS SHIPPED"
@@ -418,6 +418,27 @@ window.DEFAULT_PORTFOLIO_DATA = {
       "tagline_ar": "لوحة حالة حائطية بنمط كشك للعرض الفوري تعمل كرفيق لنظام Network Nexus.",
       "challenge_ar": "عرض صحة الأجهزة في كافة مناطق المحطات — نقاط الاتصال والرافعات وأجهزة التبريد — على شاشة جدارية واضحة من مسافة بعيدة.",
       "architecture_ar": "واجهة مراقبة خفيفة تستطلع نفس نواة فحص الشبكات مع بلاطات ملونة كبيرة لقراءة وفحص سريع للمحطة."
+    },
+    {
+      "id": "proj_7",
+      "idx": "07",
+      "name": "GymEG",
+      "tagline": "An Egyptian gym-management system that brings members, subscriptions, attendance and collections into one system, on web, Windows and Android, in Arabic and English, with a 30-day free trial.",
+      "stack": [
+        "Next.js 16",
+        "TypeScript",
+        "Supabase / Postgres",
+        "Windows + Android"
+      ],
+      "challenge": "Running many gyms on one platform with each gym's data and permissions kept fully separate.",
+      "architecture": "Next.js on Vercel with Supabase Postgres and row-level security, with Windows and Android apps that load the live site.",
+      "image": "assets/img/project-07.jpg",
+      "liveUrl": "https://gymeg.com",
+      "githubUrl": "https://github.com/ahmedmorgan86",
+      "name_ar": "GymEG",
+      "tagline_ar": "برنامج مصري لإدارة النادي يجمع الأعضاء والاشتراكات والحضور والتحصيل في نظام واحد، على الويب وويندوز وأندرويد، بالعربية والإنجليزية، مع تجربة مجانية 30 يومًا.",
+      "challenge_ar": "تشغيل عدة نوادٍ على منصة واحدة مع عزل بيانات وصلاحيات كل نادٍ بالكامل.",
+      "architecture_ar": "Next.js على Vercel مع Supabase Postgres وأمان على مستوى الصفوف، وتطبيقات ويندوز وأندرويد تفتح الموقع الحي."
     }
   ],
   "experience": [

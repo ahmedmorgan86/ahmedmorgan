@@ -42,7 +42,7 @@
 
       // Projects
       projects_eyebrow: '03 / SELECTED WORK',
-      projects_title: 'Six systems.<br>Real constraints.',
+      projects_title: 'Seven systems.<br>Real constraints.',
       projects_sub: 'Enterprise desktop software, commerce platforms and client sites — each built for the constraints it actually has to survive.',
       projects_challenge: 'Challenge',
       projects_architecture: 'Architecture',
@@ -115,7 +115,7 @@
 
       // Projects
       projects_eyebrow: '03 / أعمال مختارة',
-      projects_title: 'ستة أنظمة متكاملة.<br>تحت قيود وتحديات واقعية.',
+      projects_title: 'سبعة أنظمة متكاملة.<br>تحت قيود وتحديات واقعية.',
       projects_sub: 'برمجيات مكتبية للمؤسسات، منصات تجارة إلكترونية، ومواقع كبرى — صُممت وفق المتطلبات والتحديات الواقعية التي تواجهها.',
       projects_challenge: 'التحدي الهندسي',
       projects_architecture: 'المعمارية التقنية',
