@@ -568,6 +568,8 @@ nav.links a:hover{color:var(--amber-light);}
   font-family:var(--font-mono); font-size:10.5px; color:var(--amber-light);
   border:1px solid var(--panel-border); padding:5px 10px; border-radius:999px;
 }
+.proj-link{align-self:flex-start; margin-top:16px; direction:ltr; font-family:var(--font-mono); font-size:12px; color:var(--amber-light); text-decoration:none; border-bottom:1px solid var(--amber); padding-bottom:2px;}
+.proj-link:hover{color:var(--amber);}
 .proj-more{
   margin-top:auto; padding-top:22px; border-top:1px solid var(--panel-border); margin-top:24px;
   display:grid; grid-template-columns:1fr 1fr; gap:14px; opacity:0; max-height:0; overflow:hidden;
@@ -1886,6 +1888,7 @@ function buildProjects(){
         <img src="${p.image}" alt="${name} preview" loading="lazy">
       </div>
       <div class="proj-stack">${(p.stack||[]).map(s=>`<span>${s}</span>`).join('')}</div>
+      ${p.id==='proj_7' && p.liveUrl ? `<a class="proj-link" href="${p.liveUrl}" target="_blank" rel="noopener">gymeg.com ↗</a>` : ''}
       <div class="proj-more">
         <div class="mi"><h5>${chalLabel}</h5><p>${challenge}</p></div>
         <div class="mi"><h5>${archLabel}</h5><p>${architecture}</p></div>
