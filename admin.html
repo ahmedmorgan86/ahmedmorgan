@@ -1148,17 +1148,12 @@
             <div class="glass-card-title" data-ar="الأمان وتغيير كلمة المرور (Security)" data-en="Security &amp; Password">الأمان وتغيير كلمة المرور (Security)</div>
           </div>
           <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" data-ar="كلمة المرور الحالية" data-en="Current Password">كلمة المرور الحالية</label>
-              <input type="password" id="oldPinInput" class="form-control">
-            </div>
-            <div class="form-group">
-              <label class="form-label" data-ar="كلمة المرور الجديدة" data-en="New Password (min 4 characters)">كلمة المرور الجديدة</label>
-              <input type="password" id="newPinInput" class="form-control">
+            <div class="form-group full">
+              <p style="font-size:14px; color:#b1b7c8; line-height:1.9;" data-ar="الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بنفس كلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. كلمة المرور نفسها بتتغير من إعدادات المشروع على Vercel أو عن طريق Instinct — مش من هنا." data-en="Sign-in now happens on the server login page (/login) with the same password, and a session stays open for 30 days. The password itself is changed in the Vercel project settings or through Instinct, not from here.">الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بنفس كلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. كلمة المرور نفسها بتتغير من إعدادات المشروع على Vercel أو عن طريق Instinct — مش من هنا.</p>
             </div>
             <div class="form-group full">
-              <button class="btn btn-primary btn-sm" id="btnChangePin">
-                <span data-ar="تحديث كلمة المرور" data-en="Update Password">تحديث كلمة المرور</span>
+              <button class="btn btn-danger btn-sm" id="btnSignOut">
+                <span data-ar="تسجيل الخروج من المتصفح ده" data-en="Sign out on this browser">تسجيل الخروج من المتصفح ده</span>
               </button>
             </div>
           </div>
@@ -1578,11 +1573,26 @@
     });
 
     function initAuth() {
+      // The server session set by /login is the real gate: when it exists the
+      // dashboard opens straight away. The PIN box stays only as a fallback for
+      // a session opened with Basic auth outside the login page.
       if (PortfolioStore.checkAuth()) {
         unlockDashboard();
       } else {
-        document.getElementById('loginOverlay').style.display = 'flex';
+        const overlay = document.getElementById('loginOverlay');
+        overlay.style.display = 'none';
         document.getElementById('adminContainer').style.display = 'none';
+        fetch('/api/auth/me', { headers: { 'Accept': 'application/json' } })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && data.authed) {
+              sessionStorage.setItem('ahmedmorgan_admin_auth_v1', 'authenticated');
+              unlockDashboard();
+            } else {
+              overlay.style.display = 'flex';
+            }
+          })
+          .catch(() => { overlay.style.display = 'flex'; });
       }
 
       document.getElementById('btnLogin').addEventListener('click', handleLogin);
@@ -1590,10 +1600,14 @@
         if (e.key === 'Enter') handleLogin();
       });
 
-      document.getElementById('btnLogout').addEventListener('click', () => {
+      const signOut = async () => {
         PortfolioStore.logout();
-        location.reload();
-      });
+        try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+        location.href = '/login';
+      };
+      document.getElementById('btnLogout').addEventListener('click', signOut);
+      const signOutBtn = document.getElementById('btnSignOut');
+      if (signOutBtn) signOutBtn.addEventListener('click', signOut);
     }
 
     function handleLogin() {
@@ -1794,18 +1808,7 @@
       document.getElementById('btnSaveAboutMilestone').addEventListener('click', saveAboutMilestoneModal);
 
       // Change PIN
-      document.getElementById('btnChangePin').addEventListener('click', () => {
-        const oldP = document.getElementById('oldPinInput').value;
-        const newP = document.getElementById('newPinInput').value;
-        const res = PortfolioStore.changePin(oldP, newP);
-        if (res.success) {
-          showToast(res.message, 'success');
-          document.getElementById('oldPinInput').value = '';
-          document.getElementById('newPinInput').value = '';
-        } else {
-          showToast(res.message, 'error');
-        }
-      });
+
 
       // Reset Defaults
       document.getElementById('btnResetDefaults').addEventListener('click', () => {

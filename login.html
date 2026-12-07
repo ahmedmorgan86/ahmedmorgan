@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>تسجيل الدخول | Sign in — Ahmed Morgan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: #11131c;
+      --border: #202436;
+      --amber: #ffb800;
+      --amber-glow: rgba(255, 184, 0, 0.18);
+      --text: #e6e8ee;
+      --text-muted: #8c93a8;
+      --danger: #ff4757;
+      --success: #2ed573;
+      --radius: 14px;
+      --font-main: 'Cairo', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(1200px 600px at 50% -10%, #141726 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { width: 100%; max-width: 440px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--amber-glow);
+      border: 1px solid rgba(255, 184, 0, 0.5);
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: 0.5px;
+      font-size: 15px;
+    }
+    .brand-text { line-height: 1.25; }
+    .brand-text strong { display: block; font-size: 15px; color: #fff; }
+    .brand-text span { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+
+    .input-wrap { position: relative; }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      padding-inline-end: 46px;
+      background: #0b0c13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-family: var(--font-main);
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-glow); }
+
+    .toggle-eye {
+      position: absolute;
+      inset-inline-end: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .toggle-eye:hover { color: var(--amber); }
+    .toggle-eye svg { width: 18px; height: 18px; }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      font-family: var(--font-main);
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform .15s, background .15s, opacity .15s;
+    }
+    .btn-primary { background: var(--amber); color: #101014; }
+    .btn-primary:hover:not(:disabled) { background: #ffc424; }
+    .btn:disabled { opacity: .6; cursor: default; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .btn-ghost:hover { border-color: #3a3f57; }
+
+    .btn-google { background: #fff; color: #1f1f1f; }
+    .btn-google:hover:not(:disabled) { background: #f2f2f2; }
+    .btn-google svg { width: 18px; height: 18px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #5b6178;
+      font-size: 12px;
+      margin: 20px 0;
+      font-family: var(--font-mono);
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .msg {
+      font-size: 13.5px;
+      line-height: 1.7;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg-error { background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.35); color: #ff8b95; }
+    .msg-ok { background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.3); color: #7ee2a8; }
+    .msg-info { background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.3); color: #ffcf6b; }
+
+    .row-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      font-size: 13px;
+    }
+    .link {
+      color: var(--amber);
+      text-decoration: none;
+      background: none;
+      border: 0;
+      font-family: var(--font-main);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link:hover { text-decoration: underline; }
+    .link-muted { color: var(--text-muted); text-decoration: none; }
+    .link-muted:hover { color: var(--text); }
+
+    .foot {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: #5b6178;
+      font-family: var(--font-mono);
+      line-height: 1.9;
+    }
+
+    .lang-switch {
+      position: fixed;
+      top: 16px;
+      inset-inline-end: 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lang-switch:hover { color: var(--amber); border-color: rgba(255, 184, 0, 0.5); }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 420px) {
+      .card { padding: 26px 20px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="lang-switch" id="langSwitch" type="button">EN</button>
+
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-logo">AM</div>
+      <div class="brand-text">
+        <strong id="brandName">أحمد مرجان</strong>
+        <span id="brandRole">لوحة التحكم</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1 id="title">تسجيل الدخول</h1>
+      <p class="sub" id="subtitle">ادخل بكلمة المرور للوصول إلى لوحة التحكم.</p>
+
+      <div class="msg msg-error" id="errorBox" role="alert"></div>
+
+      <!-- Google sign-in: shown only once a Google client is configured. -->
+      <div id="googleBlock" hidden>
+        <div id="googleButton"></div>
+        <div class="divider"><span id="orText">أو</span></div>
+      </div>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="password" id="passwordLabel">كلمة المرور</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+            <button class="toggle-eye" id="toggleEye" type="button" aria-label="إظهار كلمة المرور">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="submitBtn" type="submit">
+          <span id="submitText">دخول</span>
+        </button>
+      </form>
+
+      <div class="row-links">
+        <button class="link" id="forgotLink" type="button">نسيت كلمة المرور؟</button>
+        <a class="link-muted" id="backLink" href="/">الرجوع للموقع</a>
+      </div>
+
+      <!-- Forgot password panel -->
+      <div id="forgotPanel" hidden style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+        <div class="msg msg-info show" id="forgotNote"></div>
+        <button class="btn btn-ghost" id="forgotSend" type="button">
+          <span id="forgotSendText">ابعتلي لينك على الإيميل</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="foot" id="footNote">دخول محمي على السيرفر · جلسة تفضل مفتوحة 30 يوم</p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Set window.AM_AUTH.googleClientId once a Google OAuth client exists for
+      // this site; the Google button then appears on its own.
+      const AUTH_CONFIG = { googleClientId: '' };
+
+      const STRINGS = {
+        ar: {
+          htmlLang: 'ar', dir: 'rtl',
+          brandName: 'أحمد مرجان', brandRole: 'لوحة التحكم',
+          title: 'تسجيل الدخول',
+          subtitle: 'ادخل بكلمة المرور للوصول إلى لوحة التحكم.',
+          passwordLabel: 'كلمة المرور',
+          submit: 'دخول',
+          submitting: 'بجاري الدخول…',
+          forgot: 'نسيت كلمة المرور؟',
+          back: 'الرجوع للموقع',
+          orText: 'أو',
+          google: 'الدخول بجوجل',
+          foot: 'دخول محمي على السيرفر · جلسة تفضل مفتوحة 30 يوم',
+          showPass: 'إظهار كلمة المرور',
+          hidePass: 'إخفاء كلمة المرور',
+          forgotNote: 'الاستعادة بالإيميل لسه مش متفعّلة على السيرفر. لحد ما تتظبط، ابعتلي رسالة على واتساب وأنا أعملك كلمة مرور جديدة في دقيقة.',
+          forgotSend: 'ابعتلي لينك على الإيميل',
+          forgotSent: 'لو الإرسال متفعّل، اللينك بيوصل على إيميلك في خلال دقيقة.',
+          errEmpty: 'اكتب كلمة المرور الأول.',
+          errWrong: 'كلمة المرور غلط. جرّب تاني.',
+          errTooMany: 'محاولات كتير غلط. استنى 10 دقايق وجرّب تاني.',
+          errServer: 'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية.',
+          errNotConfigured: 'الدخول مش متظبط على السيرفر دلوقتي.',
+          errForgotOff: 'الإرسال بالإيميل مش متفعّل على السيرفر لسه.',
+          errGoogle: 'دخول جوجل مش متظبط لسه.',
+        },
+        en: {
+          htmlLang: 'en', dir: 'ltr',
+          brandName: 'Ahmed Morgan', brandRole: 'Admin',
+          title: 'Sign in',
+          subtitle: 'Enter your password to open the dashboard.',
+          passwordLabel: 'Password',
+          submit: 'Sign in',
+          submitting: 'Signing in…',
+          forgot: 'Forgot password?',
+          back: 'Back to site',
+          orText: 'or',
+          google: 'Continue with Google',
+          foot: 'Server-side sign-in · session stays open for 30 days',
+          showPass: 'Show password',
+          hidePass: 'Hide password',
+          forgotNote: 'Email recovery is not switched on yet on the server. Until it is, message me on WhatsApp and I will set a new password in a minute.',
+          forgotSend: 'Email me a link',
+          forgotSent: 'If sending is on, the link arrives within a minute.',
+          errEmpty: 'Enter your password first.',
+          errWrong: 'That password is not right. Try again.',
+          errTooMany: 'Too many wrong attempts. Wait 10 minutes and try again.',
+          errServer: 'Something went wrong on the server. Try again shortly.',
+          errNotConfigured: 'Sign-in is not configured on the server right now.',
+          errForgotOff: 'Email sending is not switched on yet.',
+          errGoogle: 'Google sign-in is not configured yet.',
+        },
+      };
+
+      const params = new URLSearchParams(location.search);
+      const nextUrl = (function () {
+        const n = params.get('next') || '/admin';
+        return n.startsWith('/') && !n.startsWith('//') ? n : '/admin';
+      })();
+
+      let lang = localStorage.getItem('admin_ui_lang') === 'en' ? 'en' : 'ar';
+      const $ = (id) => document.getElementById(id);
+      const t = () => STRINGS[lang];
+
+      function applyLang() {
+        const s = t();
+        document.documentElement.lang = s.htmlLang;
+        document.documentElement.dir = s.dir;
+        $('brandName').textContent = s.brandName;
+        $('brandRole').textContent = s.brandRole;
+        $('title').textContent = s.title;
+        $('subtitle').textContent = s.subtitle;
+        $('passwordLabel').textContent = s.passwordLabel;
+        $('submitText').textContent = $('submitBtn').dataset.busy === '1' ? s.submitting : s.submit;
+        $('forgotLink').textContent = s.forgot;
+        $('backLink').textContent = s.back;
+        $('orText').textContent = s.orText;
+        $('footNote').textContent = s.foot;
+        $('forgotNote').textContent = s.forgotNote;
+        $('forgotSendText').textContent = s.forgotSend;
+        $('langSwitch').textContent = lang === 'ar' ? 'EN' : 'ع';
+        $('toggleEye').setAttribute('aria-label', $('password').type === 'password' ? s.showPass : s.hidePass);
+        if (googleRendered) $('googleLabel').textContent = s.google;
+      }
+
+      function showError(key) {
+        const box = $('errorBox');
+        box.textContent = t()[key] || t().errServer;
+        box.classList.add('show');
+      }
+      function clearError() {
+        $('errorBox').classList.remove('show');
+        $('errorBox').textContent = '';
+      }
+
+      $('langSwitch').addEventListener('click', function () {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('admin_ui_lang', lang);
+        applyLang();
+      });
+
+      $('toggleEye').addEventListener('click', function () {
+        const input = $('password');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        input.focus();
+        applyLang();
+      });
+
+      $('forgotLink').addEventListener('click', function () {
+        const panel = $('forgotPanel');
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) $('forgotSend').focus();
+      });
+
+      $('forgotSend').addEventListener('click', async function () {
+        const btn = $('forgotSend');
+        btn.disabled = true;
+        clearError();
+        try {
+          const res = await fetch('/api/auth/forgot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ next: nextUrl }),
+          });
+          if (res.status === 501) showError('errForgotOff');
+          else if (!res.ok) showError('errServer');
+          else showError('errForgotOff');
+        } catch (e) {
+          showError('errServer');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('loginForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        clearError();
+        const password = $('password').value;
+        if (!password) {
+          showError('errEmpty');
+          $('password').focus();
+          return;
+        }
+        const btn = $('submitBtn');
+        btn.disabled = true;
+        btn.dataset.busy = '1';
+        $('submitText').textContent = t().submitting;
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: password, next: nextUrl }),
+          });
+          if (res.ok) {
+            location.replace(nextUrl);
+            return;
+          }
+          if (res.status === 401) showError('errWrong');
+          else if (res.status === 429) showError('errTooMany');
+          else if (res.status === 503) showError('errNotConfigured');
+          else showError('errServer');
+        } catch (e) {
+          showError('errServer');
+        } finally {
+          btn.disabled = false;
+          delete btn.dataset.busy;
+          $('submitText').textContent = t().submit;
+          $('password').value = '';
+          $('password').focus();
+        }
+      });
+
+      // ---- Google sign-in (activates when a client id is configured) ----
+      let googleRendered = false;
+
+      function renderGoogle() {
+        const clientId = AUTH_CONFIG.googleClientId;
+        if (!clientId) return;
+        $('googleBlock').hidden = false;
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.onload = function () {
+          if (!window.google || !google.accounts || !google.accounts.id) return;
+          google.accounts.id.initialize({
+            client_id: clientId,
+            callback: onGoogleCredential,
+            ux_mode: 'popup',
+          });
+          google.accounts.id.renderButton($('googleButton'), {
+            theme: 'filled_black',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            width: 360,
+            locale: lang === 'ar' ? 'ar' : 'en',
+          });
+          googleRendered = true;
+        };
+        document.head.appendChild(script);
+      }
+
+      async function onGoogleCredential(response) {
+        clearError();
+        if (!response || !response.credential) return;
+        try {
+          const res = await fetch('/api/auth/google', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential, next: nextUrl }),
+          });
+          if (res.ok) {
+            location.replace(nextUrl);
+            return;
+          }
+          showError('errGoogle');
+        } catch (e) {
+          showError('errServer');
+        }
+      }
+
+      applyLang();
+      renderGoogle();
+    })();
+  </script>
+</body>
+</html>
