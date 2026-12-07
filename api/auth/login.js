@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (!checkPassword(password)) {
+  if (!(await checkPassword(password))) {
     recordFailure(ip);
     await new Promise((r) => setTimeout(r, 400));
     res.status(401).json({ error: 'invalid_password' });
