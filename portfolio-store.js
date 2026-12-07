@@ -14,26 +14,50 @@
   }
 
   /* A saved copy in the browser wins field by field, but it can never drop or
-     hide an item that the deployed data ships: anything the saved copy does not
-     know about is appended in its deployed order. Arrays of plain values (roles,
-     stack chips) keep the saved value as-is. */
+     hide an item that the deployed data ships. When the saved copy is only an
+     older version of the same list it renders in deployed order, so a newly
+     deployed item lands in its real position instead of at the end; a saved copy
+     that reordered or added items keeps its own order and the new items are
+     appended. Arrays of plain values (roles, stack chips) keep the saved value. */
   function mergeArray(defaults, stored, outdated) {
-    const pending = {};
-    let keyed = 0;
+    const byId = {};
+    const deployedOrder = [];
     defaults.forEach(function (d) {
-      if (isPlainObject(d) && d.id) { pending[d.id] = d; keyed++; }
+      if (isPlainObject(d) && d.id) { byId[d.id] = d; deployedOrder.push(d.id); }
     });
-    if (!keyed) return outdated ? defaults : stored;
+    if (!deployedOrder.length) return outdated ? defaults : stored;
+
+    const storedById = {};
+    const storedOrder = [];
+    let foreign = 0;
+    stored.forEach(function (s) {
+      if (isPlainObject(s) && s.id && byId[s.id]) {
+        storedById[s.id] = s;
+        storedOrder.push(s.id);
+      } else {
+        foreign++;
+      }
+    });
+
+    const deployedSubset = deployedOrder.filter(function (id) { return storedOrder.indexOf(id) > -1; });
+    if (foreign === 0 && storedOrder.length && storedOrder.join('|') === deployedSubset.join('|')) {
+      return deployedOrder.map(function (id) {
+        return mergeValue(byId[id], storedById[id], outdated);
+      });
+    }
+
     const output = [];
     stored.forEach(function (s) {
-      if (isPlainObject(s) && s.id && pending[s.id]) {
-        output.push(mergeValue(pending[s.id], s, outdated));
-        delete pending[s.id];
+      if (isPlainObject(s) && s.id && byId[s.id]) {
+        output.push(mergeValue(byId[s.id], s, outdated));
+        delete byId[s.id];
       } else {
         output.push(s);
       }
     });
-    Object.keys(pending).forEach(function (id) { output.push(pending[id]); });
+    deployedOrder.forEach(function (id) {
+      if (byId[id]) output.push(byId[id]);
+    });
     return output;
   }
 
