@@ -281,6 +281,12 @@
       <!-- Forgot password panel -->
       <div id="forgotPanel" hidden style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
         <div class="msg msg-info show" id="forgotNote"></div>
+        <div class="field" style="margin-top:14px;">
+          <label for="forgotEmail" id="forgotEmailLabel">الإيميل</label>
+          <div class="input-wrap">
+            <input type="email" id="forgotEmail" name="email" autocomplete="email" inputmode="email" placeholder="ahmed.morgan2009@gmail.com">
+          </div>
+        </div>
         <button class="btn btn-ghost" id="forgotSend" type="button">
           <span id="forgotSendText">ابعتلي لينك على الإيميل</span>
         </button>
@@ -316,9 +322,13 @@
           foot: 'دخول محمي على السيرفر · جلسة تفضل مفتوحة 30 يوم',
           showPass: 'إظهار كلمة المرور',
           hidePass: 'إخفاء كلمة المرور',
-          forgotNote: 'الاستعادة بالإيميل لسه مش متفعّلة على السيرفر. لحد ما تتظبط، ابعتلي رسالة على واتساب وأنا أعملك كلمة مرور جديدة في دقيقة.',
+          forgotNote: 'اكتب إيميلك وهنبعتلك لينك يدخلك لوحة التحكم على طول. اللينك صالح 30 دقيقة.',
+          forgotEmailLabel: 'الإيميل',
           forgotSend: 'ابعتلي لينك على الإيميل',
-          forgotSent: 'لو الإرسال متفعّل، اللينك بيوصل على إيميلك في خلال دقيقة.',
+          forgotSent: 'بعتنالك لينك على الإيميل. افتحه واضغط الزر وهتدخل على طول.',
+          errForgotEmail: 'اكتب إيميل صحيح الأول.',
+          errForgotNotAllowed: 'الإيميل ده مش مسجّل للدخول على اللوحة.',
+          errForgotRate: 'طلبت لينكات كتير. استنى دقيقة وجرّب تاني.',
           errEmpty: 'اكتب كلمة المرور الأول.',
           errWrong: 'كلمة المرور غلط. جرّب تاني.',
           errTooMany: 'محاولات كتير غلط. استنى 10 دقايق وجرّب تاني.',
@@ -342,9 +352,13 @@
           foot: 'Server-side sign-in · session stays open for 30 days',
           showPass: 'Show password',
           hidePass: 'Hide password',
-          forgotNote: 'Email recovery is not switched on yet on the server. Until it is, message me on WhatsApp and I will set a new password in a minute.',
+          forgotNote: 'Enter your email and I will send a link that signs you straight in. The link works for 30 minutes.',
+          forgotEmailLabel: 'Email',
           forgotSend: 'Email me a link',
-          forgotSent: 'If sending is on, the link arrives within a minute.',
+          forgotSent: 'Link sent. Open it and press the button to get in.',
+          errForgotEmail: 'Enter a valid email first.',
+          errForgotNotAllowed: 'That email is not registered for this dashboard.',
+          errForgotRate: 'Too many link requests. Wait a minute and try again.',
           errEmpty: 'Enter your password first.',
           errWrong: 'That password is not right. Try again.',
           errTooMany: 'Too many wrong attempts. Wait 10 minutes and try again.',
@@ -380,6 +394,7 @@
         $('orText').textContent = s.orText;
         $('footNote').textContent = s.foot;
         $('forgotNote').textContent = s.forgotNote;
+        $('forgotEmailLabel').textContent = s.forgotEmailLabel;
         $('forgotSendText').textContent = s.forgotSend;
         $('langSwitch').textContent = lang === 'ar' ? 'EN' : 'ع';
         $('toggleEye').setAttribute('aria-label', $('password').type === 'password' ? s.showPass : s.hidePass);
@@ -417,17 +432,28 @@
 
       $('forgotSend').addEventListener('click', async function () {
         const btn = $('forgotSend');
-        btn.disabled = true;
+        const email = String($('forgotEmail').value || '').trim();
         clearError();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError('errForgotEmail');
+          $('forgotEmail').focus();
+          return;
+        }
+        btn.disabled = true;
         try {
           const res = await fetch('/api/auth/forgot', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ next: nextUrl }),
+            body: JSON.stringify({ email: email, next: nextUrl }),
           });
-          if (res.status === 501) showError('errForgotOff');
-          else if (!res.ok) showError('errServer');
-          else showError('errForgotOff');
+          if (res.ok) {
+            const note = $('forgotNote');
+            note.className = 'msg msg-ok show';
+            note.textContent = t().forgotSent;
+          } else if (res.status === 400) showError('errForgotNotAllowed');
+          else if (res.status === 429) showError('errForgotRate');
+          else if (res.status === 501) showError('errForgotOff');
+          else showError('errServer');
         } catch (e) {
           showError('errServer');
         } finally {

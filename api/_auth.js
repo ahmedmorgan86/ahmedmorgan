@@ -92,6 +92,41 @@ function safeNext(value) {
   return v;
 }
 
+
+// --- Reset-link tokens -------------------------------------------------
+// Used by /api/auth/forgot and /api/auth/reset. Separate label so a reset
+// token can never be replayed as a session cookie or the other way round.
+const RESET_LABEL = 'ahmedmorgan-dev/reset-key/v1';
+const RESET_MINUTES = 30;
+
+function resetKey() {
+  return crypto.createHmac('sha256', secret()).update(RESET_LABEL).digest();
+}
+
+function resetSig(payload) {
+  return b64url(crypto.createHmac('sha256', resetKey()).update(payload).digest());
+}
+
+/** Issue a reset token valid for RESET_MINUTES. */
+function issueReset(now = Math.floor(Date.now() / 1000)) {
+  const exp = now + RESET_MINUTES * 60;
+  const payload = `r1.${exp}`;
+  return { token: `${payload}.${resetSig(payload)}`, exp };
+}
+
+/** Verify a reset token. Returns {exp} or null. */
+function verifyReset(token, now = Math.floor(Date.now() / 1000)) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = String(token).split('.');
+  if (parts.length !== 3) return null;
+  const [version, expRaw, sig] = parts;
+  if (version !== 'r1') return null;
+  const exp = Number(expRaw);
+  if (!Number.isFinite(exp) || exp <= now) return null;
+  if (!safeEqual(sig, resetSig(`${version}.${expRaw}`))) return null;
+  return { exp };
+}
+
 module.exports = {
   COOKIE_NAME,
   SESSION_DAYS,
@@ -102,4 +137,7 @@ module.exports = {
   clearCookie,
   readCookie,
   safeNext,
+  RESET_MINUTES,
+  issueReset,
+  verifyReset,
 };
