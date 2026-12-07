@@ -10,7 +10,7 @@
  *   hmac  = HMAC-SHA256(key, "v1.<exp>")
  */
 const crypto = require('node:crypto');
-const { put, get } = require('@vercel/blob');
+const { put, get, list, del } = require('@vercel/blob');
 
 const COOKIE_NAME = 'am_session';
 const KEY_LABEL = 'ahmedmorgan-dev/session-key/v1';
@@ -174,38 +174,122 @@ function safeNext(value) {
 }
 
 
-// --- Reset-link tokens -------------------------------------------------
-// Used by /api/auth/forgot and /api/auth/reset. Separate label so a reset
-// token can never be replayed as a session cookie or the other way round.
-const RESET_LABEL = 'ahmedmorgan-dev/reset-key/v1';
-const RESET_MINUTES = 30;
+// --- Reset links -------------------------------------------------------
+// A reset link carries nothing but a random id. The record for that id is its
+// own small JSON file in the private Blob store, under admin/reset-links/,
+// and nothing else in the project reads or writes that folder. So a reset link
+// survives a cold start, a second serverless instance, and any cleanup of the
+// password file itself.
+//
+// A link is only marked used when a new password has actually been saved, so
+// opening the page (or a mail client prefetching it) can never burn it.
+const RESET_PREFIX = 'admin/reset-links/';
+const RESET_MINUTES = 60;
+const RESET_ID_RE = /^[A-Za-z0-9_-]{20,64}$/;
 
-function resetKey() {
-  return crypto.createHmac('sha256', secret()).update(RESET_LABEL).digest();
+function resetPath(id) {
+  return RESET_PREFIX + id + '.json';
 }
 
-function resetSig(payload) {
-  return b64url(crypto.createHmac('sha256', resetKey()).update(payload).digest());
+function newResetId() {
+  return crypto.randomBytes(24).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Issue a reset token valid for RESET_MINUTES. */
-function issueReset(now = Math.floor(Date.now() / 1000)) {
-  const exp = now + RESET_MINUTES * 60;
-  const payload = `r1.${exp}`;
-  return { token: `${payload}.${resetSig(payload)}`, exp };
+function putOpts(extra) {
+  return Object.assign({
+    access: 'private',
+    token: blobToken(),
+    addRandomSuffix: false,
+    contentType: 'application/json',
+    cacheControlMaxAge: 60,
+  }, extra || {});
 }
 
-/** Verify a reset token. Returns {exp} or null. */
-function verifyReset(token, now = Math.floor(Date.now() / 1000)) {
-  if (!token || typeof token !== 'string') return null;
-  const parts = String(token).split('.');
-  if (parts.length !== 3) return null;
-  const [version, expRaw, sig] = parts;
-  if (version !== 'r1') return null;
-  const exp = Number(expRaw);
-  if (!Number.isFinite(exp) || exp <= now) return null;
-  if (!safeEqual(sig, resetSig(`${version}.${expRaw}`))) return null;
-  return { exp };
+async function readResetRecord(id) {
+  if (!blobToken() || !RESET_ID_RE.test(String(id || ''))) return null;
+  try {
+    const found = await get(resetPath(id), { access: 'private', token: blobToken(), useCache: false });
+    if (!found || !found.stream) return null;
+    const data = JSON.parse(await new Response(found.stream).text());
+    if (!data || data.id !== id || !Number.isFinite(data.exp)) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Create a link. Throws when the store is unavailable so the caller can say so
+ * instead of mailing a link that will never work.
+ */
+async function createResetLink() {
+  if (!blobToken()) throw new Error('blob_not_configured');
+  const id = newResetId();
+  const now = Math.floor(Date.now() / 1000);
+  const record = { v: 1, id, createdAt: now, exp: now + RESET_MINUTES * 60, usedAt: null };
+  await put(resetPath(id), JSON.stringify(record), putOpts({ allowOverwrite: false }));
+  pruneResetLinks().catch(() => {});
+  return { token: id, exp: record.exp };
+}
+
+/**
+ * Read a link and say whether it can still be used. Never changes anything, so
+ * it is safe to call on every page load.
+ * reason: 'ok' | 'invalid' | 'expired' | 'used'
+ */
+async function checkResetLink(token) {
+  const record = await readResetRecord(token);
+  if (!record) return { ok: false, reason: 'invalid' };
+  if (record.usedAt) return { ok: false, reason: 'used', exp: record.exp };
+  if (record.exp <= Math.floor(Date.now() / 1000)) return { ok: false, reason: 'expired', exp: record.exp };
+  return { ok: true, reason: 'ok', exp: record.exp, record };
+}
+
+/**
+ * Mark a link used, once. Returns true only for the caller that won, so two
+ * submits of the same link cannot both set a password.
+ */
+async function consumeResetLink(token) {
+  const check = await checkResetLink(token);
+  if (!check.ok) return false;
+  const stamp = Date.now();
+  await put(
+    resetPath(check.record.id),
+    JSON.stringify(Object.assign({}, check.record, { usedAt: stamp })),
+    putOpts({ allowOverwrite: true })
+  );
+  const after = await readResetRecord(check.record.id);
+  return !!(after && after.usedAt === stamp);
+}
+
+/** Drop links that expired more than a day ago. Best effort, never blocks a send. */
+async function pruneResetLinks() {
+  if (!blobToken() || typeof list !== 'function' || typeof del !== 'function') return;
+  const found = await list({ prefix: RESET_PREFIX, token: blobToken(), limit: 200 });
+  const cutoff = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
+  const stale = [];
+  for (const b of found.blobs || []) {
+    const name = String(b.pathname || '').slice(RESET_PREFIX.length).replace(/\.json$/, '');
+    const rec = await readResetRecord(name);
+    if (rec && rec.exp < cutoff) stale.push(b.url);
+  }
+  if (stale.length) await del(stale, { token: blobToken() });
+}
+
+/** The expiry as readable Cairo time, for the mail body. */
+function resetExpiryText(exp) {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(exp * 1000));
+  } catch (e) {
+    return new Date(exp * 1000).toISOString();
+  }
 }
 
 module.exports = {
@@ -222,6 +306,8 @@ module.exports = {
   readCookie,
   safeNext,
   RESET_MINUTES,
-  issueReset,
-  verifyReset,
+  createResetLink,
+  checkResetLink,
+  consumeResetLink,
+  resetExpiryText,
 };
