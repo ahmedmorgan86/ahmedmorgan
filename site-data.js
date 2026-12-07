@@ -158,7 +158,7 @@ window.DEFAULT_PORTFOLIO_DATA = {
     "title_en": "Systems that hold up under real use.",
     "title_ar": "أنظمة تصمد وتعمل بكفاءة تحت ضغط الاستخدام الفعلي.",
     "paragraphs_en": [
-      "Ahmed Morgan is a senior full-stack developer, AI engineer and software architect based in Alexandria, Egypt. His work spans enterprise desktop software, client-facing web platforms, and commerce systems — built to be maintained, not just shipped.",
+      "Ahmed Morgan is a senior full-stack developer, AI engineer and software architect based in Alexandria, Egypt. His work spans enterprise desktop software, client-facing web platforms and commerce systems, plus GymEG, his own gym-management platform running on web, Windows and Android — built to be maintained, not just shipped.",
       "The throughline across every project is the same: clean architecture, typed contracts end to end, and interfaces that respect the people using them — including full Arabic RTL support where it's needed."
     ],
     "paragraphs_ar": [
