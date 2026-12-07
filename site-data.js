@@ -1,5 +1,6 @@
 // Bilingual Site Data for Ahmed Morgan Portfolio
 window.DEFAULT_PORTFOLIO_DATA = {
+  "dataVersion": 3,
   "profile": {
     "name": "Ahmed Morgan",
     "tagline": "Senior Full-Stack Developer & Software Architect",
@@ -64,7 +65,7 @@ window.DEFAULT_PORTFOLIO_DATA = {
     "eyebrow": "01 / ABOUT",
     "title": "Systems that hold up under real use.",
     "paragraphs": [
-      "Ahmed Morgan is a senior full-stack developer, AI engineer and software architect based in Alexandria, Egypt. His work spans enterprise desktop software, client-facing web platforms, and commerce systems — built to be maintained, not just shipped.",
+      "Ahmed Morgan is a senior full-stack developer, AI engineer and software architect based in Alexandria, Egypt. His work spans enterprise desktop software, client-facing web platforms and commerce systems, plus GymEG, his own gym-management platform running on web, Windows and Android — built to be maintained, not just shipped.",
       "The throughline across every project is the same: clean architecture, typed contracts end to end, and interfaces that respect the people using them — including full Arabic RTL support where it's needed."
     ],
     "counters": [
@@ -161,7 +162,7 @@ window.DEFAULT_PORTFOLIO_DATA = {
       "The throughline across every project is the same: clean architecture, typed contracts end to end, and interfaces that respect the people using them — including full Arabic RTL support where it's needed."
     ],
     "paragraphs_ar": [
-      "أحمد مرجان هو مطور برمجيات متكامل أول ومهندس ذكاء اصطناعي ومعماري نظم مقيم بالإسكندرية، مصر. تشمل أعماله برمجيات سطح المكتب للمؤسسات الكبرى، ومنصات الويب الموجهة للعملاء، وأنظمة التجارة الإلكترونية — مبنية لتستمر وتتطور، وليس لتُسلَّم فقط.",
+      "أحمد مرجان هو مطور برمجيات متكامل أول ومهندس ذكاء اصطناعي ومعماري نظم مقيم بالإسكندرية، مصر. تشمل أعماله برمجيات سطح المكتب للمؤسسات الكبرى، ومنصات الويب الموجهة للعملاء، وأنظمة التجارة الإلكترونية، إضافة إلى GymEG، منصته الخاصة لإدارة النوادي التي تعمل على الويب وويندوز وأندرويد — مبنية لتستمر وتتطور، وليس لتُسلَّم فقط.",
       "الرابط الأساسي عبر جميع المشاريع واحد: معمارية نظيفة، عقود بيانات موثقة بأنماط صارمة من قاعدة البيانات إلى الواجهة، وتجارب مستخدم تحترم الأشخاص الذين يعملون عليها — بما في ذلك دعم الواجهات العربية RTL منذ الخطوة الأولى."
     ]
   },
@@ -489,6 +490,18 @@ window.DEFAULT_PORTFOLIO_DATA = {
       "title_ar": "هندسة المنصات الكبرى",
       "desc_en": "Morgan ERP — the largest system yet, unifying HR, finance, sales, inventory and CRM.",
       "desc_ar": "نظام Morgan ERP — أضخم منصة متكاملة توحد الموارد البشرية والمالية والمبيعات والمخزون وإدارة علاقات العملاء."
+    },
+    {
+      "id": "exp_gymeg",
+      "tag": "STATION 05",
+      "title": "Product Platform",
+      "desc": "GymEG — a multi-club gym-management platform for web, Windows and Android, in Arabic and English, with a 30-day free trial.",
+      "tag_en": "STATION 05",
+      "tag_ar": "المحطة 05",
+      "title_en": "Product Platform",
+      "title_ar": "منصة منتج متعددة النوادي",
+      "desc_en": "GymEG — a multi-club gym-management platform for web, Windows and Android, in Arabic and English, with a 30-day free trial.",
+      "desc_ar": "منصة GymEG لإدارة النوادي — ويب وويندوز وأندرويد، بالعربية والإنجليزية، تدير عدة نوادي على نظام واحد، مع تجربة مجانية 30 يومًا."
     },
     {
       "id": "exp_5",

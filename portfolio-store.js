@@ -9,16 +9,47 @@
   const AUTH_KEY = 'ahmedmorgan_admin_auth_v1';
   const DEFAULT_PIN = '123456';
 
-  function deepMerge(target, source) {
+  function isPlainObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  /* A saved copy in the browser wins field by field, but it can never drop or
+     hide an item that the deployed data ships: anything the saved copy does not
+     know about is appended in its deployed order. Arrays of plain values (roles,
+     stack chips) keep the saved value as-is. */
+  function mergeArray(defaults, stored, outdated) {
+    const pending = {};
+    let keyed = 0;
+    defaults.forEach(function (d) {
+      if (isPlainObject(d) && d.id) { pending[d.id] = d; keyed++; }
+    });
+    if (!keyed) return outdated ? defaults : stored;
+    const output = [];
+    stored.forEach(function (s) {
+      if (isPlainObject(s) && s.id && pending[s.id]) {
+        output.push(mergeValue(pending[s.id], s, outdated));
+        delete pending[s.id];
+      } else {
+        output.push(s);
+      }
+    });
+    Object.keys(pending).forEach(function (id) { output.push(pending[id]); });
+    return output;
+  }
+
+  function mergeValue(defaults, stored, outdated) {
+    if (stored === undefined) return defaults;
+    if (Array.isArray(defaults) && Array.isArray(stored)) return mergeArray(defaults, stored, outdated);
+    if (isPlainObject(defaults) && isPlainObject(stored)) return deepMerge(defaults, stored, outdated);
+    return stored;
+  }
+
+  function deepMerge(target, source, outdated) {
     if (!source) return target;
     const output = Object.assign({}, target);
     for (const key in source) {
       if (Object.prototype.hasOwnProperty.call(source, key)) {
-        if (typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])) {
-          output[key] = deepMerge(target[key] || {}, source[key]);
-        } else {
-          output[key] = source[key];
-        }
+        output[key] = mergeValue(target ? target[key] : undefined, source[key], outdated);
       }
     }
     return output;
@@ -32,7 +63,9 @@
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed && parsed.profile && parsed.projects) {
-            return deepMerge(defaults, parsed);
+            const deployedVersion = (defaults && typeof defaults.dataVersion === 'number') ? defaults.dataVersion : 0;
+            const storedVersion = typeof parsed.dataVersion === 'number' ? parsed.dataVersion : 0;
+            return deepMerge(defaults, parsed, storedVersion < deployedVersion);
           }
         }
       } catch (err) {
