@@ -1149,8 +1149,73 @@
           </div>
           <div class="form-grid">
             <div class="form-group full">
-              <p style="font-size:14px; color:#b1b7c8; line-height:1.9;" data-ar="الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بنفس كلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. كلمة المرور نفسها بتتغير من إعدادات المشروع على Vercel أو عن طريق Instinct — مش من هنا." data-en="Sign-in now happens on the server login page (/login) with the same password, and a session stays open for 30 days. The password itself is changed in the Vercel project settings or through Instinct, not from here.">الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بنفس كلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. كلمة المرور نفسها بتتغير من إعدادات المشروع على Vercel أو عن طريق Instinct — مش من هنا.</p>
+              <p style="font-size:14px; color:#b1b7c8; line-height:1.9;" data-ar="الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بكلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. تغيير كلمة المرور بقى من هنا: اكتب كلمة المرور الحالية، وبعدها الجديدة مرتين." data-en="Sign-in happens on the server login page (/login) with the password, and a session stays open for 30 days. You can change the password right here: enter the current one, then the new one twice.">الدخول بقى من صفحة تسجيل دخول على السيرفر (/login) بكلمة المرور، والجلسة بتفضل مفتوحة 30 يوم. تغيير كلمة المرور بقى من هنا: اكتب كلمة المرور الحالية، وبعدها الجديدة مرتين.</p>
             </div>
+            <div class="form-group">
+              <label class="form-label" for="pwCurrent" data-ar="كلمة المرور الحالية" data-en="Current password">كلمة المرور الحالية</label>
+              <input type="password" id="pwCurrent" class="form-control" autocomplete="current-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pwNew" data-ar="كلمة المرور الجديدة (8 حروف على الأقل)" data-en="New password (8 characters or more)">كلمة المرور الجديدة (8 حروف على الأقل)</label>
+              <input type="password" id="pwNew" class="form-control" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pwConfirm" data-ar="أكد كلمة المرور الجديدة" data-en="Confirm the new password">أكد كلمة المرور الجديدة</label>
+              <input type="password" id="pwConfirm" class="form-control" autocomplete="new-password">
+            </div>
+            <div class="form-group full">
+              <button class="btn btn-primary" id="btnChangePassword" type="button">
+                <span data-ar="حفظ كلمة المرور الجديدة" data-en="Save the new password">حفظ كلمة المرور الجديدة</span>
+              </button>
+              <p id="pwStatus" style="font-size:13.5px; line-height:1.8; margin-top:10px; display:none;"></p>
+            </div>
+            <script>
+              (function () {
+                var btn = document.getElementById('btnChangePassword');
+                var status = document.getElementById('pwStatus');
+                if (!btn || !status) return;
+                function say(text, ok) {
+                  status.textContent = text;
+                  status.style.display = 'block';
+                  status.style.color = ok ? '#7ee2a8' : '#ff8b95';
+                }
+                btn.addEventListener('click', async function () {
+                  var current = document.getElementById('pwCurrent').value;
+                  var next = document.getElementById('pwNew').value;
+                  var confirm = document.getElementById('pwConfirm').value;
+                  var ar = (typeof currentAdminLang === 'undefined') ? true : currentAdminLang === 'ar';
+                  if (!current) { say(ar ? 'اكتب كلمة المرور الحالية الأول.' : 'Enter the current password first.', false); return; }
+                  if (next.length < 8) { say(ar ? 'كلمة المرور الجديدة لازم 8 حروف أو أرقام على الأقل.' : 'The new password needs at least 8 characters.', false); return; }
+                  if (next !== confirm) { say(ar ? 'الكلمتين الجديدتين مش زي بعض.' : 'The two new passwords do not match.', false); return; }
+                  btn.disabled = true;
+                  try {
+                    var r = await fetch('/api/auth/password', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ current: current, password: next, confirm: confirm })
+                    });
+                    var d = await r.json().catch(function () { return {}; });
+                    if (r.ok) {
+                      document.getElementById('pwCurrent').value = '';
+                      document.getElementById('pwNew').value = '';
+                      document.getElementById('pwConfirm').value = '';
+                      say(ar ? 'تم حفظ كلمة المرور الجديدة. استخدمها من المرة الجاية.' : 'New password saved. Use it from now on.', true);
+                    } else if (r.status === 401 && d.error === 'wrong_current_password') {
+                      say(ar ? 'كلمة المرور الحالية غلط.' : 'That current password is not right.', false);
+                    } else if (r.status === 401) {
+                      say(ar ? 'الجلسة انتهت. سجّل الدخول تاني.' : 'Your session ended. Sign in again.', false);
+                    } else if (r.status === 503) {
+                      say(ar ? 'الحفظ مش شغال على السيرفر دلوقتي. جرّب تاني بعد شوية.' : 'Saving is not available on the server right now. Try again shortly.', false);
+                    } else {
+                      say(ar ? 'حصلت مشكلة. جرّب تاني.' : 'Something went wrong. Try again.', false);
+                    }
+                  } catch (e) {
+                    say(ar ? 'حصلت مشكلة. جرّب تاني.' : 'Something went wrong. Try again.', false);
+                  }
+                  btn.disabled = false;
+                });
+              })();
+            </script>
             <div class="form-group full">
               <button class="btn btn-danger btn-sm" id="btnSignOut">
                 <span data-ar="تسجيل الخروج من المتصفح ده" data-en="Sign out on this browser">تسجيل الخروج من المتصفح ده</span>

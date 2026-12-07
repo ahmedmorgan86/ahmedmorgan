@@ -1,0 +1,8 @@
+{
+  "name": "ahmedmorgan-site",
+  "private": true,
+  "description": "Ahmed Morgan's site: static pages plus Vercel functions.",
+  "dependencies": {
+    "@vercel/blob": "^2.3.0"
+  }
+}

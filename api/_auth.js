@@ -10,6 +10,7 @@
  *   hmac  = HMAC-SHA256(key, "v1.<exp>")
  */
 const crypto = require('node:crypto');
+const { put, get } = require('@vercel/blob');
 
 const COOKIE_NAME = 'am_session';
 const KEY_LABEL = 'ahmedmorgan-dev/session-key/v1';
@@ -34,11 +35,91 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ba, bb);
 }
 
+// --- The password itself ------------------------------------------------
+// The password lives in one small JSON file in the project's private Blob
+// store: { alg, salt, hash, updatedAt }. Nothing else reads it, and the store
+// is private, so the hash is only reachable with the project's own token.
+//
+// ADMIN_BASIC_AUTH_PASSWORD stays as the bootstrap: when the store has no
+// password yet (or the store is unreachable) the env var is still what works,
+// so a bad deploy can never lock him out.
+const PASSWORD_PATH = 'admin/password.json';
+const SCRYPT_KEYLEN = 64;
+
+function blobToken() {
+  return process.env.BLOB_READ_WRITE_TOKEN || '';
+}
+
+function scrypt(password, salt) {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(String(password), salt, SCRYPT_KEYLEN, (err, key) => {
+      if (err) reject(err);
+      else resolve(key.toString('base64'));
+    });
+  });
+}
+
+/** The stored password record, or null when none has been set yet. */
+async function readStoredPassword() {
+  if (!blobToken()) return null;
+  try {
+    const found = await get(PASSWORD_PATH, {
+      access: 'private',
+      token: blobToken(),
+      useCache: false,
+    });
+    if (!found || !found.stream) return null;
+    const text = await new Response(found.stream).text();
+    const data = JSON.parse(text);
+    if (!data || data.alg !== 'scrypt' || !data.salt || !data.hash) return null;
+    return data;
+  } catch (e) {
+    // No file yet (404) or the store is unreachable: fall back to the env var.
+    return null;
+  }
+}
+
+/** Store a new password. Throws when the write fails, so callers can report it. */
+async function setPassword(password) {
+  if (!blobToken()) throw new Error('blob_not_configured');
+  const salt = crypto.randomBytes(16).toString('base64');
+  const hash = await scrypt(password, salt);
+  const body = JSON.stringify({ alg: 'scrypt', salt, hash, updatedAt: new Date().toISOString() });
+  await put(PASSWORD_PATH, body, {
+    access: 'private',
+    token: blobToken(),
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json',
+    cacheControlMaxAge: 60,
+  });
+}
+
+/** True when a password has been set from the dashboard or a reset link. */
+async function hasStoredPassword() {
+  return (await readStoredPassword()) !== null;
+}
+
 /** The admin password check. Returns false when the server has no password set. */
-function checkPassword(password) {
+async function checkPassword(password) {
+  if (!password) return false;
+  const stored = await readStoredPassword();
+  if (stored) {
+    const hash = await scrypt(password, stored.salt);
+    return safeEqual(hash, stored.hash);
+  }
   const pass = secret();
-  if (!pass || !password) return false;
+  if (!pass) return false;
   return safeEqual(password, pass);
+}
+
+/** Why a proposed new password cannot be used, or null when it is fine. */
+function passwordProblem(password, confirm) {
+  const p = String(password || '');
+  if (p.length < 8) return 'password_too_short';
+  if (p.length > 200) return 'password_too_long';
+  if (p !== String(confirm == null ? p : confirm)) return 'password_mismatch';
+  return null;
 }
 
 function signPayload(payload) {
@@ -131,6 +212,9 @@ module.exports = {
   COOKIE_NAME,
   SESSION_DAYS,
   checkPassword,
+  hasStoredPassword,
+  setPassword,
+  passwordProblem,
   issueSession,
   verifySession,
   sessionCookie,
