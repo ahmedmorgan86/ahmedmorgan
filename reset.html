@@ -4,28 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>دخول من اللينك | Sign-in link — Ahmed Morgan</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>كلمة مرور جديدة | New password — Ahmed Morgan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#090a0f; --card:#11131c; --border:#202436; --amber:#ffb800; --text:#e6e8ee; --muted:#8c93a8; --danger:#ff4757; }
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(1200px 600px at 50% -10%, rgba(255,184,0,.10), transparent 60%), var(--bg); color:var(--text); font-family:'Cairo', system-ui, -apple-system, sans-serif; }
-    .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:30px; text-align:center; }
-    h1 { margin:0 0 10px; font-size:22px; }
-    p { margin:0 0 20px; color:var(--muted); font-size:14px; line-height:1.8; }
-    button { width:100%; padding:15px 18px; border:0; border-radius:12px; background:var(--amber); color:#11131c; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+    :root { --bg:#090a0f; --card:#11131c; --border:#202436; --amber:#ffb800; --amber-glow:rgba(255,184,0,.18); --text:#e6e8ee; --muted:#8c93a8; --danger:#ff4757; --success:#2ed573; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+      background:radial-gradient(1200px 600px at 50% -10%, #141726 0%, var(--bg) 60%); color:var(--text);
+      font-family:'Cairo', system-ui, -apple-system, sans-serif; -webkit-font-smoothing:antialiased; }
+    .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:32px 28px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+    h1 { font-size:21px; margin-bottom:8px; }
+    .sub { color:var(--muted); font-size:13.5px; line-height:1.7; margin-bottom:22px; }
+    .field { margin-bottom:16px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    input[type="password"], input[type="text"] { width:100%; padding:14px 16px; background:#0b0c13; border:1px solid var(--border);
+      border-radius:10px; color:#fff; font-size:16px; font-family:inherit; outline:none; transition:border-color .18s, box-shadow .18s; }
+    input:focus { border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-glow); }
+    button { width:100%; padding:15px 18px; border:0; border-radius:12px; background:var(--amber); color:#11131c;
+      font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; margin-top:6px; }
     button:disabled { opacity:.6; cursor:progress; }
-    .err { color:var(--danger); font-size:14px; margin-top:14px; min-height:20px; }
-    .foot { margin-top:18px; font-size:12px; color:var(--muted); }
+    .msg { font-size:13.5px; line-height:1.7; padding:12px 14px; border-radius:10px; margin-bottom:16px; display:none; }
+    .msg.show { display:block; }
+    .msg-error { background:rgba(255,71,87,.1); border:1px solid rgba(255,71,87,.35); color:#ff8b95; }
+    .msg-ok { background:rgba(46,213,115,.1); border:1px solid rgba(46,213,115,.3); color:#7ee2a8; }
+    .foot { margin-top:18px; font-size:12px; color:var(--muted); text-align:center; }
     a { color:var(--amber); }
+    [hidden] { display:none !important; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1 id="title">دخول من لينك الاستعادة</h1>
-    <p id="sub">اضغط الزر وهتدخل لوحة التحكم على طول.</p>
-    <button id="go" type="button">دخول لوحة التحكم</button>
-    <div class="err" id="err"></div>
+    <h1 id="title">كلمة مرور جديدة</h1>
+    <p class="sub" id="sub">اختار كلمة مرور جديدة للوحة التحكم. بعد الحفظ هتدخل على طول.</p>
+    <div class="msg msg-error" id="err" role="alert"></div>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="pw1" id="pw1Label">كلمة المرور الجديدة</label>
+        <input type="password" id="pw1" name="password" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="pw2" id="pw2Label">أكد كلمة المرور</label>
+        <input type="password" id="pw2" name="confirm" autocomplete="new-password" required>
+      </div>
+      <button id="go" type="submit">حفظ ودخول</button>
+    </form>
     <div class="foot"><a href="/login" id="toLogin">تسجيل الدخول بكلمة المرور</a></div>
   </div>
   <script>
@@ -33,26 +57,62 @@
       'use strict';
       var lang = (function () { try { return localStorage.getItem('admin_ui_lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
       var S = {
-        ar: { title: 'دخول من لينك الاستعادة', sub: 'اضغط الزر وهتدخل لوحة التحكم على طول.', go: 'دخول لوحة التحكم', busy: 'بجاري الدخول…',
-              bad: 'اللينك ده مش صالح أو انتهت مدته. اطلب لينك جديد من صفحة الدخول.', server: 'حصلت مشكلة. جرّب تاني.', toLogin: 'تسجيل الدخول بكلمة المرور' },
-        en: { title: 'Sign in from your link', sub: 'Press the button to open the dashboard.', go: 'Open dashboard', busy: 'Signing in…',
-              bad: 'This link is not valid or has expired. Ask for a new one from the sign-in page.', server: 'Something went wrong. Try again.', toLogin: 'Sign in with password' }
+        ar: {
+          title: 'كلمة مرور جديدة', sub: 'اختار كلمة مرور جديدة للوحة التحكم. بعد الحفظ هتدخل على طول.',
+          pw1: 'كلمة المرور الجديدة', pw2: 'أكد كلمة المرور', go: 'حفظ ودخول', busy: 'بجاري الحفظ…',
+          bad: 'اللينك ده مش صالح أو انتهت مدته. اطلب لينك جديد من صفحة الدخول.',
+          short: 'كلمة المرور لازم 8 حروف أو أرقام على الأقل.',
+          mismatch: 'الكلمتين مش زي بعض.',
+          store: 'الحفظ مش شغال على السيرفر دلوقتي. جرّب تاني بعد شوية.',
+          server: 'حصلت مشكلة. جرّب تاني.', toLogin: 'تسجيل الدخول بكلمة المرور'
+        },
+        en: {
+          title: 'New password', sub: 'Choose a new password for the dashboard. You will be signed in as soon as it is saved.',
+          pw1: 'New password', pw2: 'Confirm password', go: 'Save and sign in', busy: 'Saving…',
+          bad: 'This link is not valid or has expired. Ask for a new one from the sign-in page.',
+          short: 'Use at least 8 characters.',
+          mismatch: 'The two passwords do not match.',
+          store: 'Saving is not available on the server right now. Try again shortly.',
+          server: 'Something went wrong. Try again.', toLogin: 'Sign in with password'
+        }
       }[lang];
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       var $ = function (id) { return document.getElementById(id); };
-      $('title').textContent = S.title; $('sub').textContent = S.sub; $('go').textContent = S.go; $('toLogin').textContent = S.toLogin;
-      var token = new URLSearchParams(location.search).get('t') || '';
-      var next = new URLSearchParams(location.search).get('next') || '/admin';
-      if (!token) { $('err').textContent = S.bad; $('go').disabled = true; }
-      $('go').addEventListener('click', async function () {
+      $('title').textContent = S.title; $('sub').textContent = S.sub;
+      $('pw1Label').textContent = S.pw1; $('pw2Label').textContent = S.pw2;
+      $('go').textContent = S.go; $('toLogin').textContent = S.toLogin;
+
+      var params = new URLSearchParams(location.search);
+      var token = params.get('t') || '';
+      var next = params.get('next') || '/admin';
+      if (!token) { showError(S.bad); $('go').disabled = true; }
+
+      function showError(text) { var b = $('err'); b.textContent = text; b.classList.add('show'); }
+      function clearError() { var b = $('err'); b.textContent = ''; b.classList.remove('show'); }
+
+      $('form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        clearError();
+        var pw1 = $('pw1').value;
+        var pw2 = $('pw2').value;
+        if (pw1.length < 8) { showError(S.short); $('pw1').focus(); return; }
+        if (pw1 !== pw2) { showError(S.mismatch); $('pw2').focus(); return; }
         var btn = $('go'); btn.disabled = true; btn.textContent = S.busy;
         try {
-          var r = await fetch('/api/auth/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token, next: next }) });
+          var r = await fetch('/api/auth/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token, password: pw1, confirm: pw2, next: next })
+          });
           var d = await r.json().catch(function () { return {}; });
           if (r.ok && d.redirect) { location.replace(d.redirect); return; }
-          $('err').textContent = r.status === 401 ? S.bad : S.server;
-        } catch (e) { $('err').textContent = S.server; }
+          if (r.status === 401) showError(S.bad);
+          else if (r.status === 400 && d.error === 'password_too_short') showError(S.short);
+          else if (r.status === 400 && d.error === 'password_mismatch') showError(S.mismatch);
+          else if (r.status === 503) showError(S.store);
+          else showError(S.server);
+        } catch (e) { showError(S.server); }
         btn.disabled = false; btn.textContent = S.go;
       });
     })();
