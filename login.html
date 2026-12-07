@@ -294,9 +294,11 @@
     (function () {
       'use strict';
 
-      // Set window.AM_AUTH.googleClientId once a Google OAuth client exists for
-      // this site; the Google button then appears on its own.
-      const AUTH_CONFIG = { googleClientId: '' };
+      // Public Google OAuth client for this site (no secret: the server checks
+      // the token Google issues against Google's public keys).
+      const AUTH_CONFIG = {
+        googleClientId: '469810152189-thejtngthfr2p3omg3bv1r2d270k8k9t.apps.googleusercontent.com',
+      };
 
       const STRINGS = {
         ar: {
