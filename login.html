@@ -400,7 +400,7 @@
         $('forgotSendText').textContent = s.forgotSend;
         $('langSwitch').textContent = lang === 'ar' ? 'EN' : 'ع';
         $('toggleEye').setAttribute('aria-label', $('password').type === 'password' ? s.showPass : s.hidePass);
-        if (googleRendered) $('googleLabel').textContent = s.google;
+        if (googleRendered) { googleWidth = 0; sizeGoogleButton(); }
       }
 
       function showError(key) {
@@ -504,6 +504,27 @@
       // ---- Google sign-in (activates when a client id is configured) ----
       let googleRendered = false;
 
+      // Google's button is an iframe with a fixed pixel width, so it is measured
+      // from the card instead of a constant: 360 on a wide card, the card's own
+      // width on a phone, where 360 would hang outside the card.
+      let googleWidth = 0;
+
+      function sizeGoogleButton() {
+        if (!googleRendered || !window.google || !google.accounts || !google.accounts.id) return;
+        const box = $('googleButton');
+        const width = Math.max(200, Math.min(360, Math.floor(box.clientWidth || 360)));
+        if (width === googleWidth) return;
+        googleWidth = width;
+        google.accounts.id.renderButton(box, {
+          theme: 'filled_black',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'rectangular',
+          width: width,
+          locale: lang === 'ar' ? 'ar' : 'en',
+        });
+      }
+
       function renderGoogle() {
         const clientId = AUTH_CONFIG.googleClientId;
         if (!clientId) return;
@@ -518,18 +539,17 @@
             callback: onGoogleCredential,
             ux_mode: 'popup',
           });
-          google.accounts.id.renderButton($('googleButton'), {
-            theme: 'filled_black',
-            size: 'large',
-            text: 'continue_with',
-            shape: 'rectangular',
-            width: 360,
-            locale: lang === 'ar' ? 'ar' : 'en',
-          });
           googleRendered = true;
+          sizeGoogleButton();
         };
         document.head.appendChild(script);
       }
+
+      let resizeTimer = 0;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(sizeGoogleButton, 250);
+      });
 
       async function onGoogleCredential(response) {
         clearError();
