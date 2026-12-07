@@ -13,7 +13,7 @@
 const crypto = require('node:crypto');
 const { issueSession, sessionCookie, safeNext } = require('../_auth');
 
-const CLIENT_ID = '469810152189-thejtngthfr2p3omg3bv1r2d270k8k9t.apps.googleusercontent.com';
+const CLIENT_ID = '469810152189-thetjntghfr2p3omg3bv1r2d270k8k9t.apps.googleusercontent.com';
 const ALLOWED_EMAILS = ['ahmed.morgan2009@gmail.com', 'ahmed.morgan8698@gmail.com'];
 const CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 
